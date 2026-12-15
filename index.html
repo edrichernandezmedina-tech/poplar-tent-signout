@@ -51,12 +51,12 @@ details.acct .form{margin:0 0 14px}
 <p class="note">Yellow fields are required by the warehouse. Use the accounting fields only when there’s no WO and task.</p>
 <div class="form">
 <div class="f req half" id="w-date"><label for="date">Date <i>*</i></label><input type="date" id="date"></div>
-<div class="f req w4" id="w-crew"><label for="crew">Crew ID / foreman <i>*</i></label><select id="crew"></select></div>
+<div class="f req w4" id="w-crew"><label for="crew">Foreman / Crew ID <i>*</i></label><select id="crew"></select></div>
 <div class="f req half" id="w-wo"><label for="wo">Work order # <i>*</i></label><input id="wo" inputmode="numeric" placeholder="11223344"></div>
 <div class="f req half" id="w-task"><label for="task">Task # <i>*</i></label><input id="task" inputmode="numeric" placeholder="02"></div>
 <div class="f" id="w-storm"><label for="storm">Declared storm # (storms only)</label><input id="storm"></div>
 <div class="f w6"><label for="info">Additional info</label><input id="info" placeholder="Location, job notes"></div>
-<div class="f w6" id="w-other" hidden><label for="crewOther">Crew ID and name</label><input id="crewOther" placeholder="NCZPGSOHM - Lastname"></div>
+<div class="f w6" id="w-other" hidden><label for="crewOther">Foreman name and crew ID</label><input id="crewOther" placeholder="NCZPGSOHM - Lastname"></div>
 <details class="acct" id="acct"><summary>Lighting, metering or transmission accounting (no WO / task)</summary>
 <div class="form">
 <div class="f half"><label for="ou">Oper unit</label><input id="ou"></div>
@@ -184,7 +184,7 @@ const key=i=>i.r+i.q, isWire=i=>/FOOTAGE/i.test(i.d);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 
-$('crew').innerHTML='<option value="">Choose crew…</option>'+CREWS.map(([c,n])=>`<option value="${c} - ${n}">${c} · ${n}</option>`).join('')+'<option value="other">Other crew…</option>';
+$('crew').innerHTML='<option value="">Choose crew…</option>'+CREWS.map(([c,n])=>`<option value="${c} - ${n}">${n} · ${c}</option>`).join('')+'<option value="other">Other crew…</option>';
 const FIELDS=['date','crew','crewOther','wo','task','storm','info','ou','rc','pj','ac'];
 let qty={},adds=[],sec='All',query='';
 
