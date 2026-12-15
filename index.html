@@ -204,7 +204,7 @@ const drawChips=()=>{$('chips').innerHTML=SECS.map(s=>`<button aria-pressed="${s
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sec=b.dataset.s;drawChips();drawList()});
 
 /* list */
-const stepper=(k,v,wire)=>`<div class="step" data-k="${k}"><button class="ghost" data-d="-1" aria-label="Less">−</button><input inputmode="numeric" value="${v||''}" placeholder="0" aria-label="${wire?'Feet':'Quantity'}"><button class="ghost" data-d="1" aria-label="More">+</button>${wire?'<span class="ft">ft</span>':''}</div>`;
+const stepper=(k,v,wire)=>`<div class="step" data-k="${k}"><button class="ghost" data-d="-1" aria-label="Less">−</button><input inputmode="numeric" value="${v||''}" aria-label="${wire?'Feet':'Quantity'}"><button class="ghost" data-d="1" aria-label="More">+</button>${wire?'<span class="ft">ft</span>':''}</div>`;
 function drawList(){
  const words=query.toLowerCase().split(/\s+/).filter(Boolean);
  const shown=ITEMS.filter(i=>(sec==='All'||(sec==='Picked'?qty[key(i)]>0:i.c===sec))&&words.every(w=>(i.n+' '+i.d+' '+i.s).toLowerCase().includes(w)));
