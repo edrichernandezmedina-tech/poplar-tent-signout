@@ -184,7 +184,7 @@ const key=i=>i.r+i.q, isWire=i=>/FOOTAGE/i.test(i.d);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 
-$('crew').innerHTML='<option value="">Choose crew…</option>'+CREWS.map(([c,n])=>`<option value="${c} - ${n}">${n} · ${c}</option>`).join('')+'<option value="other">Other crew…</option>';
+$('crew').innerHTML='<option value="">Choose…</option>'+CREWS.map(([c,n])=>`<option value="${c} - ${n}">${n} · ${c}</option>`).join('')+'<option value="other">Other crew…</option>';
 const FIELDS=['date','crew','crewOther','wo','task','storm','info','ou','rc','pj','ac'];
 let qty={},adds=[],sec='All',query='';
 
