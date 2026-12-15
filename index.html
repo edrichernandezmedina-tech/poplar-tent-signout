@@ -50,7 +50,7 @@ details.acct .form{margin:0 0 14px}
 <h2 style="font-size:26px">1. Crew and work order</h2>
 <p class="note">Yellow fields are required by the warehouse. Use the accounting fields only when there’s no WO and task.</p>
 <div class="form">
-<div class="f req half" id="w-date"><label for="date">Date <i>*</i></label><input type="date" id="date"></div>
+<div class="f half" id="w-date"><label>Date</label><input type="hidden" id="date"><div id="dateShow" style="min-height:48px;display:flex;align-items:center;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums"></div></div>
 <div class="f req w4" id="w-crew"><label for="crew">Foreman / Crew ID <i>*</i></label><select id="crew"></select></div>
 <div class="f req half" id="w-wo"><label for="wo">Work order # <i>*</i></label><input id="wo" inputmode="numeric"></div>
 <div class="f req half" id="w-task"><label for="task">Task # <i>*</i></label><input id="task" inputmode="numeric"></div>
@@ -192,7 +192,7 @@ let qty={},adds=[],sec='All',query='';
 const d=store.get('pt-draft')||{},me=store.get('pt-me')||{};
 FIELDS.forEach(f=>{if(d[f]!=null)$(f).value=d[f]});
 
-$('date').value=today(); qty=d.qty||{}; adds=d.adds||[];
+const setToday=()=>{$('date').value=today();const [y,m,dd]=today().split('-');$('dateShow').textContent=m+'/'+dd+'/'+y};setToday(); qty=d.qty||{}; adds=d.adds||[];
 if(d.ou||d.rc||d.pj||d.ac)$('acct').open=true;
 const save=()=>{const o={qty,adds};FIELDS.forEach(f=>o[f]=$(f).value);store.set('pt-draft',o);store.set('pt-me',{crew:$('crew').value})};
 const syncOther=()=>{$('w-other').hidden=$('crew').value!=='other'};syncOther();
@@ -238,14 +238,14 @@ function check(){const bad=[];const v=f=>$(f).value.trim();
  bad.forEach(([f])=>f&&$('w-'+f).classList.add('bad'));return bad}
 const crewTxt=()=>$('crew').value==='other'?$('crewOther').value.trim():$('crew').value;
 const fmtDate=s=>{const [y,m,dd]=s.split('-');return m+'/'+dd+'/'+y};
-$('go').addEventListener('click',()=>{const bad=check(),p=picked();
+$('go').addEventListener('click',()=>{setToday();const bad=check(),p=picked();
  $('dBody').innerHTML=(bad.length?`<p class="err">Still needed: ${bad.map(b=>esc(b[1])).join(', ')}.</p>`:'')+`<p style="margin:10px 0 0"><b>${esc(crewTxt()||'—')}</b> · ${esc($('date').value?fmtDate($('date').value):'—')}<br>WO ${esc($('wo').value||'—')} · Task ${esc($('task').value||'—')}${$('storm').value?' · Storm '+esc($('storm').value):''}</p>`+sumHtml(p);
  $('save').disabled=!!bad.length;$('mailBtn').disabled=!!bad.length;if(ENDPOINT){$('save').textContent='Send Form';$('save').hidden=false;$('dlAct').hidden=false;$('sendNote').hidden=false;$('resetAct').hidden=false;$('dT').textContent='Review';$('close').textContent='Back to edit'}$('msg').textContent='';$('dlg').hidden=false;$('save').focus()});
 $('close').addEventListener('click',()=>{$('dlg').hidden=true});
 $('dlg').addEventListener('click',e=>{if(e.target.id==='dlg')$('dlg').hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('dlg').hidden=true});
 
-async function build(){
+async function build(){setToday();
  const bin=Uint8Array.from(atob(TPL),c=>c.charCodeAt(0));const wb=new ExcelJS.Workbook();await wb.xlsx.load(bin.buffer);const ws=wb.worksheets[0];
  const put=(a,v,big,plain)=>{if(v==null||v==='')return;const c=ws.getCell(a);c.value=v;c.font=Object.assign({},c.font,{bold:!plain,size:big?14:(c.font&&c.font.size)||11});c.alignment=Object.assign({},c.alignment,{vertical:'middle',horizontal:big?'center':'left',wrapText:true})};
  put('B4',fmtDate($('date').value),0,1);put('D4',crewTxt(),0,1);
@@ -271,7 +271,7 @@ if(ENDPOINT)$('save').addEventListener('click',async()=>{const m=$('msg');if(sen
  if(!window.ExcelJS){m.textContent='The form tool didn’t load. Reload the page and try again.';return}
  sending=true;$('save').disabled=true;m.textContent='Sending…';
  try{const blob=new Blob([await build()],{type:XT});
-  const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:KEY,crew:$('crew').value==='other'?'':$('crew').value,filename:fileName(),subject:subj(),body:bodyTxt(),data:await b64(blob)})});
+  const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:KEY,date:fmtDate(today()),crew:$('crew').value==='other'?'':$('crew').value,filename:fileName(),subject:subj(),body:bodyTxt(),data:await b64(blob)})});
   const j=await r.json().catch(()=>({}));if(!j.ok)throw new Error(j.error||'send failed');
   clearAll();$('save').hidden=true;$('dlAct').hidden=true;$('sendNote').hidden=true;$('resetAct').hidden=true;$('dT').textContent='Form sent';$('dBody').innerHTML='<p style="font-size:20px;font-weight:800;margin:14px 0 4px">Sent ✓</p><p style="margin:0">Your form was delivered. The form is cleared and ready for the next one.</p>';m.textContent='';$('close').textContent='Done';scrollTo(0,0)}
  catch(e){console.error(e);$('save').disabled=false;m.textContent='Couldn’t send. Check your signal and press Send again. If it keeps failing, press Download a copy and email it in.'}
@@ -290,7 +290,7 @@ if(!ENDPOINT)$('save').addEventListener('click',async()=>{const m=$('msg');
 $('mailBtn').addEventListener('click',()=>{location.href='mailto:?subject='+encodeURIComponent(subj())+'&body='+encodeURIComponent(bodyTxt()+'\n\n(Form attached)')});
 $('copyMail').addEventListener('click',async()=>{const t=`Subject: ${subj()}\n\n${bodyTxt()}`;
  try{await navigator.clipboard.writeText(t);$('msg').textContent='Email text copied. Paste it into your email and attach the saved file.'}catch{$('msg').textContent='Couldn’t copy on this device.'}});
-function clearAll(){qty={};adds=[];FIELDS.forEach(f=>$(f).value='');$('date').value=today();query='';$('q').value='';sec='All';
+function clearAll(){qty={};adds=[];FIELDS.forEach(f=>$(f).value='');setToday();query='';$('q').value='';sec='All';
  $('acct').open=false;document.querySelectorAll('.bad').forEach(x=>x.classList.remove('bad'));store.set('pt-me',{});syncOther();save();drawChips();drawList();drawAdds();drawSum()}
 $('reset').addEventListener('click',()=>{if(ENDPOINT){$('save').textContent='Send Form';$('save').disabled=false;$('save').hidden=false;$('dlAct').hidden=false}clearAll();$('dlg').hidden=true;$('msg').textContent='';scrollTo(0,0)});
 
