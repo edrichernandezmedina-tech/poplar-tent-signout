@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Poplar Tent material sign-out</title>
-<meta name="robots" content="noindex"><meta name="x-desc" content="A phone-friendly material sign-out page for line crews: pick the crew, work order and task, search the Poplar Tent warehouse item list and set quantities, then save the filled-in Supply Chain Inventory Issue Form as an Excel file to email to the warehouse. Works like a digital issue form, requisition or pick ticket; nothing is uploaded.">
+<meta name="robots" content="noindex"><meta name="x-desc" content="A phone-friendly material sign-out page for line crews: pick the crew, work order and task, search the Poplar Tent warehouse item list and set quantities, then save the filled-in Supply Chain Inventory Issue Form as an Excel file to email for review. Works like a digital issue form, requisition or pick ticket; nothing is uploaded.">
 <style>
 /* VOICE: plain, field-ready, big targets for gloved thumbs on a truck seat
    IDEA: the paper issue form, rebuilt as a pick list; required fields stay form-yellow
@@ -43,7 +43,7 @@ details.acct .form{margin:0 0 14px}
 </style>
 <header class="band top"><div class="wrap">
 <h1>Poplar Tent material sign-out</h1>
-<p>Fill in the header, pick your material, then save the filled-in issue form and email it to the warehouse.</p>
+<p>Fill in the header, pick your material, then save the filled-in issue form and email it to Edric Hernandez for review.</p>
 </div></header>
 
 <section class="band" style="padding-bottom:0"><div class="wrap">
@@ -122,9 +122,9 @@ details.acct .form{margin:0 0 14px}
 <div class="dlg" id="dlg" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="dT">
 <h2 id="dT">Review</h2>
 <div id="dBody"></div>
-<div class="act"><button id="save">Save filled form (.xlsx)</button><button class="ghost" id="mailBtn">Open email to warehouse</button><button class="ghost" id="copyMail">Copy email text</button><button class="ghost" id="close">Back to edit</button></div>
+<div class="act"><button id="save">Save filled form (.xlsx)</button><button class="ghost" id="mailBtn">Open email to Edric</button><button class="ghost" id="copyMail">Copy email text</button><button class="ghost" id="close">Back to edit</button></div>
 <p class="msg" id="msg" role="status"></p>
-<div class="mail"><b>Send it:</b> email the saved file to <b>Poplartentwarehouse@duke-energy.com</b>.<br>On a phone, Save opens the share menu: pick Outlook or Mail and the form is already attached. On a computer, Save downloads the file; then press <i style="font-style:normal;font-weight:700">Open email to warehouse</i> and attach it from Downloads.</div>
+<div class="mail"><b>Send it:</b> email the saved file to <b>ehernandez@powergridservices.com</b> (Edric Hernandez). Edric reviews it and sends it on to the warehouse.<br>On a phone, Save opens the share menu: pick Outlook or Mail and the form is already attached. On a computer, Save downloads the file; then press <i style="font-style:normal;font-weight:700">Open email to Edric</i> and attach it from Downloads.</div>
 <div class="act"><button class="ghost" id="reset">Start a new form</button></div>
 </div></div>
 
@@ -269,13 +269,13 @@ $('save').addEventListener('click',async()=>{const m=$('msg');
  m.textContent='Building the form…';
  try{const blob=new Blob([await build()],{type:XT});const name=fileName();const file=new File([blob],name,{type:XT});
   if(touch&&navigator.canShare&&navigator.canShare({files:[file]})){
-   try{await navigator.share({files:[file],title:subj(),text:bodyTxt()});m.textContent='Shared. If you picked email, send it to Poplartentwarehouse@duke-energy.com.';return}
+   try{await navigator.share({files:[file],title:subj(),text:bodyTxt()});m.textContent='Shared. If you picked email, send it to ehernandez@powergridservices.com.';return}
    catch(e){if(e&&e.name==='AbortError'){m.textContent='Share cancelled. Press Save again, or it will download instead next time.';return}}
   }
-  download(blob,name);m.textContent='Saved to Downloads as “'+name+'”. Now press Open email to warehouse and attach it.'}
+  download(blob,name);m.textContent='Saved to Downloads as “'+name+'”. Now press Open email to Edric and attach it.'}
  catch(e){console.error(e);m.textContent='Couldn’t build the form. Try again.'}});
-$('mailBtn').addEventListener('click',()=>{location.href='mailto:Poplartentwarehouse@duke-energy.com?subject='+encodeURIComponent(subj())+'&body='+encodeURIComponent(bodyTxt()+'\n\n(Form attached)')});
-$('copyMail').addEventListener('click',async()=>{const t=`To: Poplartentwarehouse@duke-energy.com\nSubject: ${subj()}\n\n${bodyTxt()}`;
+$('mailBtn').addEventListener('click',()=>{location.href='mailto:ehernandez@powergridservices.com?subject='+encodeURIComponent(subj())+'&body='+encodeURIComponent(bodyTxt()+'\n\n(Form attached)')});
+$('copyMail').addEventListener('click',async()=>{const t=`To: ehernandez@powergridservices.com\nSubject: ${subj()}\n\n${bodyTxt()}`;
  try{await navigator.clipboard.writeText(t);$('msg').textContent='Email text copied. Paste it into your email and attach the saved file.'}catch{$('msg').textContent='Couldn’t copy on this device.'}});
 $('reset').addEventListener('click',()=>{qty={};adds=[];['wo','task','storm','info','ou','rc','pj','ac'].forEach(f=>$(f).value='');$('date').value=today();save();drawList();drawAdds();drawSum();$('dlg').hidden=true;$('msg').textContent='';scrollTo(0,0)});
 
