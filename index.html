@@ -123,7 +123,8 @@ details.acct .form{margin:0 0 14px}
 <div id="dBody"></div>
 <div class="act"><button id="save">Save filled form (.xlsx)</button><button class="ghost" id="mailBtn">Open email to Edric</button><button class="ghost" id="copyMail">Copy email text</button><button class="ghost" id="close">Back to edit</button></div>
 <p class="msg" id="msg" role="status"></p>
-<div class="mail"><b>Send it:</b> email the saved file to <b>ehernandez@powergridservices.com</b> (Edric Hernandez). Edric reviews it and sends it on to the warehouse.<br>On a phone, Save opens the share menu: pick Outlook or Mail and the form is already attached. On a computer, Save downloads the file; then press <i style="font-style:normal;font-weight:700">Open email to Edric</i> and attach it from Downloads.</div>
+<div class="act" id="dlAct" hidden><button class="ghost" id="dl">Download a copy</button></div>
+<div class="mail" id="sendNote"><b>Send it:</b> email the saved file to <b>ehernandez@powergridservices.com</b> (Edric Hernandez). Edric reviews it and sends it on to the warehouse.<br>On a phone, Save opens the share menu: pick Outlook or Mail and the form is already attached. On a computer, Save downloads the file; then press <i style="font-style:normal;font-weight:700">Open email to Edric</i> and attach it from Downloads.</div>
 <div class="act"><button class="ghost" id="reset">Start a new form</button></div>
 </div></div>
 
@@ -239,7 +240,7 @@ const crewTxt=()=>$('crew').value==='other'?$('crewOther').value.trim():$('crew'
 const fmtDate=s=>{const [y,m,dd]=s.split('-');return m+'/'+dd+'/'+y};
 $('go').addEventListener('click',()=>{const bad=check(),p=picked();
  $('dBody').innerHTML=(bad.length?`<p class="err">Still needed: ${bad.map(b=>esc(b[1])).join(', ')}.</p>`:'')+`<p style="margin:10px 0 0"><b>${esc(crewTxt()||'—')}</b> · ${esc($('date').value?fmtDate($('date').value):'—')}<br>WO ${esc($('wo').value||'—')} · Task ${esc($('task').value||'—')}${$('storm').value?' · Storm '+esc($('storm').value):''}</p>`+sumHtml(p);
- $('save').disabled=!!bad.length;$('mailBtn').disabled=!!bad.length;$('msg').textContent='';$('dlg').hidden=false;$('save').focus()});
+ $('save').disabled=!!bad.length;$('mailBtn').disabled=!!bad.length;if(ENDPOINT)$('save').textContent='Send form to Edric';$('msg').textContent='';$('dlg').hidden=false;$('save').focus()});
 $('close').addEventListener('click',()=>{$('dlg').hidden=true});
 $('dlg').addEventListener('click',e=>{if(e.target.id==='dlg')$('dlg').hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('dlg').hidden=true});
@@ -261,7 +262,22 @@ const fileName=()=>{const code=crewTxt().split(' ')[0].replace(/[^\w-]/g,'');ret
 const XT='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 const download=(blob,name)=>{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)};
 const touch=matchMedia('(pointer:coarse)').matches;
-$('save').addEventListener('click',async()=>{const m=$('msg');
+const ENDPOINT='';const KEY='pt-signout-2026';
+const b64=async blob=>{const u=new Uint8Array(await blob.arrayBuffer());let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
+if(ENDPOINT){$('save').textContent='Send form to Edric';$('mailBtn').hidden=true;$('copyMail').hidden=true;
+ $('dlAct').hidden=false;$('sendNote').innerHTML='<b>Send</b> delivers the filled-in form straight to Edric Hernandez’s email for review. No attaching needed.'}
+let sending=false;
+if(ENDPOINT)$('save').addEventListener('click',async()=>{const m=$('msg');if(sending)return;
+ if(!window.ExcelJS){m.textContent='The form tool didn’t load. Reload the page and try again.';return}
+ sending=true;$('save').disabled=true;m.textContent='Sending…';
+ try{const blob=new Blob([await build()],{type:XT});
+  const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:KEY,filename:fileName(),subject:subj(),body:bodyTxt(),data:await b64(blob)})});
+  const j=await r.json().catch(()=>({}));if(!j.ok)throw new Error(j.error||'send failed');
+  m.textContent='Sent ✓ Edric has your form. Press “Start a new form” for the next one.';$('save').textContent='Sent ✓'}
+ catch(e){console.error(e);$('save').disabled=false;m.textContent='Couldn’t send. Check your signal and press Send again. If it keeps failing, press Download a copy and email it to ehernandez@powergridservices.com.'}
+ finally{sending=false}});
+$('dl').addEventListener('click',async()=>{try{download(new Blob([await build()],{type:XT}),fileName());$('msg').textContent='Copy saved to Downloads.'}catch(e){$('msg').textContent='Couldn’t build the form. Try again.'}});
+if(!ENDPOINT)$('save').addEventListener('click',async()=>{const m=$('msg');
  if(!window.ExcelJS){m.textContent='The form tool didn’t load. Reload the page and try again.';return}
  m.textContent='Building the form…';
  try{const blob=new Blob([await build()],{type:XT});const name=fileName();const file=new File([blob],name,{type:XT});
@@ -274,7 +290,7 @@ $('save').addEventListener('click',async()=>{const m=$('msg');
 $('mailBtn').addEventListener('click',()=>{location.href='mailto:ehernandez@powergridservices.com?subject='+encodeURIComponent(subj())+'&body='+encodeURIComponent(bodyTxt()+'\n\n(Form attached)')});
 $('copyMail').addEventListener('click',async()=>{const t=`To: ehernandez@powergridservices.com\nSubject: ${subj()}\n\n${bodyTxt()}`;
  try{await navigator.clipboard.writeText(t);$('msg').textContent='Email text copied. Paste it into your email and attach the saved file.'}catch{$('msg').textContent='Couldn’t copy on this device.'}});
-$('reset').addEventListener('click',()=>{qty={};adds=[];['wo','task','storm','info','ou','rc','pj','ac'].forEach(f=>$(f).value='');$('date').value=today();save();drawList();drawAdds();drawSum();$('dlg').hidden=true;$('msg').textContent='';scrollTo(0,0)});
+$('reset').addEventListener('click',()=>{if(ENDPOINT){$('save').textContent='Send form to Edric';$('save').disabled=false}qty={};adds=[];['wo','task','storm','info','ou','rc','pj','ac'].forEach(f=>$(f).value='');$('date').value=today();save();drawList();drawAdds();drawSum();$('dlg').hidden=true;$('msg').textContent='';scrollTo(0,0)});
 
 drawChips();drawList();drawAdds();drawSum();
 }
