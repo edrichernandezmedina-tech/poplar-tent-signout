@@ -13,7 +13,7 @@
    LAYOUT: one column on phones, list + sticky summary on wide screens, sticky bottom bar */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0f0f0f);--ink:light-dark(#111,#f1f1f1);--grey:light-dark(#666,#9c9c9c);--line:light-dark(#dcdcdc,#2c2c2c);--soft:light-dark(#f4f4f2,#1a1a1a);--yel:#ffe600;--yelsoft:light-dark(#fff8b8,#3a3500);--red:light-dark(#c8102e,#ff5a6e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
 .band{padding:clamp(20px,3.5vw,44px) max(5vw,14px)}.wrap{max-width:1240px;margin:0 auto}
 h1,h2{font-variation-settings:"wdth" 112;font-weight:800;line-height:1.05;text-wrap:balance;margin:0}
@@ -43,7 +43,7 @@ details.acct .form{margin:0 0 14px}
 </style>
 <header class="band top"><div class="wrap">
 <h1>Poplar Tent material sign-out</h1>
-<p>Fill in the header, pick your material, then save the filled-in issue form and email it to Edric Hernandez for review.</p>
+<p>Fill in the header, pick your material, then send the filled-in issue form to Edric Hernandez for review.</p>
 </div></header>
 
 <section class="band" style="padding-bottom:0"><div class="wrap">
@@ -125,7 +125,7 @@ details.acct .form{margin:0 0 14px}
 <p class="msg" id="msg" role="status"></p>
 <div class="act" id="dlAct" hidden><button class="ghost" id="dl">Download a copy</button></div>
 <div class="mail" id="sendNote"><b>Send it:</b> email the saved file to <b>ehernandez@powergridservices.com</b> (Edric Hernandez). Edric reviews it and sends it on to the warehouse.<br>On a phone, Save opens the share menu: pick Outlook or Mail and the form is already attached. On a computer, Save downloads the file; then press <i style="font-style:normal;font-weight:700">Open email to Edric</i> and attach it from Downloads.</div>
-<div class="act"><button class="ghost" id="reset">Start a new form</button></div>
+<div class="act" id="resetAct"><button class="ghost" id="reset">Start a new form</button></div>
 </div></div>
 
 <script>/*! ExcelJS 19-10-2023 */
@@ -191,7 +191,7 @@ let qty={},adds=[],sec='All',query='';
 /* draft + remembered crew/phone */
 const d=store.get('pt-draft')||{},me=store.get('pt-me')||{};
 FIELDS.forEach(f=>{if(d[f]!=null)$(f).value=d[f]});
-if(!d.crew&&me.crew)$('crew').value=me.crew;
+
 $('date').value=today(); qty=d.qty||{}; adds=d.adds||[];
 if(d.ou||d.rc||d.pj||d.ac)$('acct').open=true;
 const save=()=>{const o={qty,adds};FIELDS.forEach(f=>o[f]=$(f).value);store.set('pt-draft',o);store.set('pt-me',{crew:$('crew').value})};
@@ -240,7 +240,7 @@ const crewTxt=()=>$('crew').value==='other'?$('crewOther').value.trim():$('crew'
 const fmtDate=s=>{const [y,m,dd]=s.split('-');return m+'/'+dd+'/'+y};
 $('go').addEventListener('click',()=>{const bad=check(),p=picked();
  $('dBody').innerHTML=(bad.length?`<p class="err">Still needed: ${bad.map(b=>esc(b[1])).join(', ')}.</p>`:'')+`<p style="margin:10px 0 0"><b>${esc(crewTxt()||'—')}</b> · ${esc($('date').value?fmtDate($('date').value):'—')}<br>WO ${esc($('wo').value||'—')} · Task ${esc($('task').value||'—')}${$('storm').value?' · Storm '+esc($('storm').value):''}</p>`+sumHtml(p);
- $('save').disabled=!!bad.length;$('mailBtn').disabled=!!bad.length;if(ENDPOINT)$('save').textContent='Send form to Edric';$('msg').textContent='';$('dlg').hidden=false;$('save').focus()});
+ $('save').disabled=!!bad.length;$('mailBtn').disabled=!!bad.length;if(ENDPOINT){$('save').textContent='Send form to Edric';$('save').hidden=false;$('dlAct').hidden=false;$('sendNote').hidden=false;$('resetAct').hidden=false;$('dT').textContent='Review';$('close').textContent='Back to edit'}$('msg').textContent='';$('dlg').hidden=false;$('save').focus()});
 $('close').addEventListener('click',()=>{$('dlg').hidden=true});
 $('dlg').addEventListener('click',e=>{if(e.target.id==='dlg')$('dlg').hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('dlg').hidden=true});
@@ -273,7 +273,7 @@ if(ENDPOINT)$('save').addEventListener('click',async()=>{const m=$('msg');if(sen
  try{const blob=new Blob([await build()],{type:XT});
   const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:KEY,filename:fileName(),subject:subj(),body:bodyTxt(),data:await b64(blob)})});
   const j=await r.json().catch(()=>({}));if(!j.ok)throw new Error(j.error||'send failed');
-  m.textContent='Sent ✓ Edric has your form. Press “Start a new form” for the next one.';$('save').textContent='Sent ✓'}
+  clearAll();$('save').hidden=true;$('dlAct').hidden=true;$('sendNote').hidden=true;$('resetAct').hidden=true;$('dT').textContent='Form sent';$('dBody').innerHTML='<p style="font-size:20px;font-weight:800;margin:14px 0 4px">Sent ✓</p><p style="margin:0">Edric has your form. The form is cleared and ready for the next one.</p>';m.textContent='';$('close').textContent='Done';scrollTo(0,0)}
  catch(e){console.error(e);$('save').disabled=false;m.textContent='Couldn’t send. Check your signal and press Send again. If it keeps failing, press Download a copy and email it to ehernandez@powergridservices.com.'}
  finally{sending=false}});
 $('dl').addEventListener('click',async()=>{try{download(new Blob([await build()],{type:XT}),fileName());$('msg').textContent='Copy saved to Downloads.'}catch(e){$('msg').textContent='Couldn’t build the form. Try again.'}});
@@ -290,7 +290,9 @@ if(!ENDPOINT)$('save').addEventListener('click',async()=>{const m=$('msg');
 $('mailBtn').addEventListener('click',()=>{location.href='mailto:ehernandez@powergridservices.com?subject='+encodeURIComponent(subj())+'&body='+encodeURIComponent(bodyTxt()+'\n\n(Form attached)')});
 $('copyMail').addEventListener('click',async()=>{const t=`To: ehernandez@powergridservices.com\nSubject: ${subj()}\n\n${bodyTxt()}`;
  try{await navigator.clipboard.writeText(t);$('msg').textContent='Email text copied. Paste it into your email and attach the saved file.'}catch{$('msg').textContent='Couldn’t copy on this device.'}});
-$('reset').addEventListener('click',()=>{if(ENDPOINT){$('save').textContent='Send form to Edric';$('save').disabled=false}qty={};adds=[];['wo','task','storm','info','ou','rc','pj','ac'].forEach(f=>$(f).value='');$('date').value=today();save();drawList();drawAdds();drawSum();$('dlg').hidden=true;$('msg').textContent='';scrollTo(0,0)});
+function clearAll(){qty={};adds=[];FIELDS.forEach(f=>$(f).value='');$('date').value=today();query='';$('q').value='';sec='All';
+ $('acct').open=false;document.querySelectorAll('.bad').forEach(x=>x.classList.remove('bad'));store.set('pt-me',{});syncOther();save();drawChips();drawList();drawAdds();drawSum()}
+$('reset').addEventListener('click',()=>{if(ENDPOINT){$('save').textContent='Send form to Edric';$('save').disabled=false;$('save').hidden=false;$('dlAct').hidden=false}clearAll();$('dlg').hidden=true;$('msg').textContent='';scrollTo(0,0)});
 
 drawChips();drawList();drawAdds();drawSum();
 }
