@@ -262,7 +262,7 @@ const fileName=()=>{const code=crewTxt().split(' ')[0].replace(/[^\w-]/g,'');ret
 const XT='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 const download=(blob,name)=>{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)};
 const touch=matchMedia('(pointer:coarse)').matches;
-const ENDPOINT='';const KEY='pt-signout-2026';
+const ENDPOINT='https://script.google.com/macros/s/AKfycbyQXgCQj-yJjl2re2_mw8C2HjDHVANEaxx9nh4P9131H2CqyToDn4vAqZnxDeUDEblg/exec';const KEY='pt-signout-2026';
 const b64=async blob=>{const u=new Uint8Array(await blob.arrayBuffer());let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
 if(ENDPOINT){$('save').textContent='Send form to Edric';$('mailBtn').hidden=true;$('copyMail').hidden=true;
  $('dlAct').hidden=false;$('sendNote').innerHTML='<b>Send</b> delivers the filled-in form straight to Edric Hernandez’s email for review. No attaching needed.'}
