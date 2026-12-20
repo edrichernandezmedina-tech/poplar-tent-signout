@@ -9,9 +9,9 @@
 /* VOICE: plain, field-ready, big targets for gloved thumbs on a truck seat
    IDEA: the paper issue form, rebuilt as a pick list; required fields stay form-yellow
    PICTURE: the working form itself: yellow header block, then the item list with steppers
-   COLOUR and TYPE: white, black, form yellow #ffe600, one grey; Archivo wide 800 + Archivo
+   COLOUR and TYPE: white, black, Power Grid orange #f58920, one grey; Archivo wide 800 + Archivo
    LAYOUT: one column on phones, list + sticky summary on wide screens, sticky bottom bar */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0f0f0f);--ink:light-dark(#111,#f1f1f1);--grey:light-dark(#666,#9c9c9c);--line:light-dark(#dcdcdc,#2c2c2c);--soft:light-dark(#f4f4f2,#1a1a1a);--yel:#ffe600;--yelsoft:light-dark(#fff8b8,#3a3500);--red:light-dark(#c8102e,#ff5a6e)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f0f0f);--ink:light-dark(#111,#f1f1f1);--grey:light-dark(#666,#9c9c9c);--line:light-dark(#dcdcdc,#2c2c2c);--soft:light-dark(#f4f4f2,#1a1a1a);--yel:#f58920;--yelsoft:light-dark(#fde3cc,#3d2410);--red:light-dark(#c8102e,#ff5a6e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
@@ -26,9 +26,10 @@ button.ghost{background:transparent;color:var(--ink)}
 </head>
 <body>
 <style>
-.top{border-top:10px solid var(--yel);background:var(--ink);color:var(--bg)}
+.top{border-top:10px solid var(--yel);border-bottom:4px solid var(--yel);background:#fff;color:#111}
+.logo{display:block;width:min(240px,60vw);height:auto;margin:0 0 14px}
 .top h1{font-size:clamp(30px,6vw,48px)}
-.top p{margin:10px 0 0;max-width:62ch;opacity:.8}
+.top p{margin:10px 0 0;max-width:62ch;color:#444}
 .form{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin-top:22px}
 .f{grid-column:span 2}.f.w3{grid-column:span 3}.f.w4{grid-column:span 4}.f.w6{grid-column:span 6}
 .f label{display:block;font-weight:700;font-size:14px;margin-bottom:4px}
@@ -42,13 +43,14 @@ details.acct .form{margin:0 0 14px}
 .note{font-size:13px;color:var(--grey);margin:6px 0 0}
 </style>
 <header class="band top"><div class="wrap">
+<img class="logo" src="logo.png" alt="Power Grid Services" width="294" height="92">
 <h1>POPLAR TENT MATERIAL SIGN-OUT</h1>
 <p>Fill in the header, pick your material, then send the filled-in issue form.</p>
 </div></header>
 
 <section class="band" style="padding-bottom:0"><div class="wrap">
 <h2 style="font-size:26px">1. Crew and work order</h2>
-<p class="note">Yellow fields are required by the warehouse. Use the accounting fields only when there’s no WO and task.</p>
+<p class="note">Shaded fields are required by the warehouse. Use the accounting fields only when there’s no WO and task.</p>
 <div class="form">
 <div class="f half" id="w-date"><label>Date</label><input type="hidden" id="date"><div id="dateShow" style="min-height:48px;display:flex;align-items:center;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums"></div></div>
 <div class="f req w4" id="w-crew"><label for="crew">Foreman / Crew ID <i>*</i></label><select id="crew"></select></div>
